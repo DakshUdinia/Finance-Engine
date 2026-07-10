@@ -1,0 +1,41 @@
+vault_path: ~/financial-vault
+db_path: ~/vault-analyst/ledger.sqlite3
+chroma_path: ~/vault-analyst/chroma
+
+live_trading: false          # DO NOT CHANGE. main.py asserts this is false.
+
+tickers:                     # watchlist; router + fetcher scope
+  - RELIANCE
+  - HDFCBANK
+  - NIFTY
+
+ticker_aliases:
+  HDFCBANK: ["HDFC Bank", "HDFC"]
+  RELIANCE: ["Reliance Industries", "RIL"]
+
+market_hours_ist: {open: "09:15", close: "15:30"}
+news_poll_minutes: 30
+signal_scan_minutes: 30
+scoring_time_ist: "18:30"    # after close
+
+rss_feeds:
+  - https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms
+  - https://www.moneycontrol.com/rss/marketreports.xml
+
+risk:
+  paper_bankroll_inr: 100000
+  max_risk_per_trade_pct: 1.0
+  kelly_fraction: 0.25
+
+retrieval:
+  quick_top_k: 3
+  deep_top_k: 8
+  chunk_chars: 1200
+  chunk_overlap: 150
+
+signal:
+  min_conviction_to_log: 4
+  horizon_days_default: 10
+
+bind_host: 127.0.0.1
+bind_port: 8600

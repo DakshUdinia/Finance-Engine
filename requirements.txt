@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+apscheduler
+chromadb
+sentence-transformers
+sqlalchemy>=2.0
+alembic
+openai
+yfinance
+feedparser
+watchdog
+pydantic-settings
+pyyaml
+httpx
+pandas
+pytest

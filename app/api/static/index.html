@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Finance-Engine</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #11131a; color: #e6e6e6; }
+  header { padding: 12px 16px; background: #1a1d27; display: flex; gap: 24px; align-items: center; }
+  .stat { font-size: 13px; }
+  .stat b { display: block; font-size: 18px; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; }
+  .panel { background: #1a1d27; border-radius: 8px; padding: 12px; }
+  #chat { height: 320px; overflow-y: auto; border: 1px solid #2a2e3a; padding: 8px; border-radius: 6px; }
+  .msg { margin: 6px 0; }
+  .msg.user { color: #8ab4ff; }
+  input, button { padding: 8px; border-radius: 6px; border: 1px solid #2a2e3a; background: #232733; color: #e6e6e6; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 6px; border-bottom: 1px solid #2a2e3a; text-align: left; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Finance-Engine</strong>
+  <div class="stat">Cumulative P&amp;L<b id="pnl">–</b></div>
+  <div class="stat">Hit rate<b id="hit">–</b></div>
+  <div class="stat">Brier<b id="brier">–</b></div>
+</header>
+<main>
+  <div class="panel">
+    <h3>Chat with your vault</h3>
+    <div id="chat"></div>
+    <div style="margin-top:8px; display:flex; gap:8px;">
+      <input id="q" placeholder="Ask about your notes…" style="flex:1" />
+      <button onclick="ask()">Send</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Signals</h3>
+    <table id="signals"><thead><tr>
+      <th>Ticker</th><th>Action</th><th>Conv</th><th>p_win</th><th>Status</th>
+    </tr></thead><tbody></tbody></table>
+  </div>
+</main>
+<script>
+async function ask() {
+  const q = document.getElementById('q').value;
+  if (!q) return;
+  const chat = document.getElementById('chat');
+  chat.innerHTML += `<div class="msg user">${q}</div>`;
+  document.getElementById('q').value = '';
+  const r = await fetch('/query', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question: q})});
+  const data = await r.json();
+  chat.innerHTML += `<div class="msg">${data.answer || JSON.stringify(data)}</div>`;
+  chat.scrollTop = chat.scrollHeight;
+}
+async function refresh() {
+  const s = await (await fetch('/signals?status=OPEN')).json();
+  const tb = document.querySelector('#signals tbody');
+  tb.innerHTML = s.map(x => `<tr><td>${x.ticker}</td><td>${x.action}</td><td>${x.conviction}</td><td>${x.p_win}</td><td>${x.status}</td></tr>`).join('');
+  const rep = await fetch('/report');
+  if (rep.ok) {
+    const t = await rep.text();
+    document.getElementById('pnl').textContent = (t.match(/Total P&L: ([-\d.,]+)/)||[])[1] || '–';
+    document.getElementById('hit').textContent = (t.match(/Hit rate: ([\d.]+)/)||[])[1] || '–';
+    document.getElementById('brier').textContent = (t.match(/Brier: ([\d.]+|None)/)||[])[1] || '–';
+  }
+}
+refresh();
+setInterval(refresh, 60000);
+</script>
+</body>
+</html>
